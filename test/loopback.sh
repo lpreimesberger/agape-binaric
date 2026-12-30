@@ -67,4 +67,13 @@ wait "${JOBS[@]}"
 sort -k2 "$T/results"
 n=$(grep -c '^ok' "$T/results"); f=$(grep -c '^FAIL' "$T/results"); s=$((24 - n - f))
 echo "$n passed, $f failed, $s skipped"
-[ "$f" -eq 0 ] && [ "$n" -gt 0 ]
+x=0
+status() { # name wanted-status stdout-file, then arguments
+  local n=$1 w=$2 o=$3 got; shift 3; timeout 40 "$AGAPE" "$@" >"$o" 2>/dev/null; got=$?
+  if [ "$got" = "$w" ]; then echo "ok   exit_$n"; else echo "FAIL exit_$n: want $w, got $got"; x=1; fi
+}
+status usage 2 /dev/null nonsense
+status complete 0 /dev/null 127.0.0.1-127.0.0.9 -p 1
+status cut_short 1 /dev/full 127.0.0.1-127.0.0.9 -p 1 --json
+status last_write 1 /dev/full 127.0.0.1 -p 1 --json
+[ "$f" -eq 0 ] && [ "$n" -gt 0 ] && [ "$x" -eq 0 ]

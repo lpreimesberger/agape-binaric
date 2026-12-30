@@ -14,10 +14,10 @@
                   (%sw i64 %sw0) (%sh i64 %sh0) (%target bytes (prim str_as_bytes "192.168.1.0/24")) (%ports bytes (prim str_as_bytes "22,80,443,8443"))
                   (%focus i64 0) (%busy bool false) (%bad bool false) (%first i64 0) (%count i64 0) (%next i64 0) (%seen i64 0)
                   (%idx bytes #x"") (%recs bytes #x"") (%sel i64 -1) (%top i64 0))
-            ((%j1 %t1 %r1 %idx1 %recs1 %next1 %seen1)
+            ((%j1 %r1 %idx1 %recs1 %next1 %seen1)
               (if %busy
-                (then ((%a %b %c %d %e %f %g) (call @ag_ui_drain %j %t %r %idx %recs %first %count %next %seen)) (results %a %b %c %d %e %f %g))
-                (else (results %j %t %r %idx %recs %next %seen))))
+                (then ((%a %b %c %d %e %f) (call @ag_ui_drain %j %r %idx %recs %first %count %next %seen)) (results %a %b %c %d %e %f))
+                (else (results %j %r %idx %recs %next %seen))))
             (%busy1 (prim and %busy (prim lt %seen1 %count)))
             (%rows (prim shr_u (prim bytes_len %idx1) 3))
             ; keep the same host selected when results are inserted above it
@@ -70,8 +70,8 @@
             (%go (prim and %ask %valid))
             ((%n2 %s2 %j2 %t2 %r2 %started)
               (if (prim or %go %stop)
-                (then ((%a %b %c %d %e %f) (call @ag_ui_restart %n %s %j1 %t1 %r1 %f0 (select %go %c0 0) %packed)) (results %a %b %c %d %e %f))
-                (else (results %n %s %j1 %t1 %r1 0))))
+                (then ((%a %b %c %d %e %f) (call @ag_ui_restart %n %s %j1 %t %r1 %f0 (select %go %c0 0) %packed)) (results %a %b %c %d %e %f))
+                (else (results %n %s %j1 %t %r1 0))))
             (%begun (prim and %go (prim lt 0 %started)))
             ((%j3 %next3)
               (if %begun

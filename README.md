@@ -4,6 +4,8 @@ An IPv4 scanner written in [Binaric](https://github.com/lpreimesberger/binaric),
 Angry IP Scanner. It finds hosts and open ports, and flags TLS and SSH that is obsolete or has no
 post-quantum key exchange. Only scan networks you are allowed to scan.
 
+Building needs `binaric` and `binaric-ui` 0.1+49 or later.
+
 ```sh
 ./build.sh
 dist/agape 192.168.1.0/24                    # native CLI
@@ -36,7 +38,8 @@ Limits:
   everything is not listed (`--json` reports it as `no answer`).
 - Only key exchange is rated. A shield says nothing about certificates, host keys or ciphers.
 - TLS is probed by address without SNI, so a server that needs a name may show `?`.
-- The CLI always exits 0. Check stderr for `INCOMPLETE`.
+- The CLI exits 0 when the scan is complete, 1 when results are missing and 2 for bad arguments. A bad rating
+  does not change the status.
 
 Tests: `binaric project test` (parsers and rating, after a build) and `test/loopback.sh` (real and hostile
 servers on 127.0.0.1; needs go). Compiler issues found on the way are in [FINDINGS.md](FINDINGS.md).

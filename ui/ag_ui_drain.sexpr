@@ -1,21 +1,17 @@
 ; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
 ; SPDX-License-Identifier: MIT
-; ag_ui_drain(jobs, tx, rx, idx, recs, first, count, next, seen) -> (jobs, tx, rx, idx, recs, next, seen):
-; takes every queued result without blocking. There is no try-receive, so it sends itself an empty
-; message and reads until that comes back.
-(program [sched] ((%jobs (cap tx)) (%tx (cap tx)) (%rx (cap rx)) (%idx bytes) (%recs bytes) (%first i64) (%count i64) (%next i64) (%seen i64)) -> ((cap tx) (cap tx) (cap rx) bytes bytes i64 i64)
-  ((%tx1 %mark %merr) (bedrock chan_send %tx #x""))
-  ((%rx1 %mark1) (seq %rx %mark))
-  ((%j9 %rx9 %i9 %r9 %n9 %s9)
-    (theta ((%j (cap tx) %jobs) (%r (cap rx) %rx1) (%i bytes %idx) (%rs bytes %recs) (%n i64 %next) (%s i64 %seen))
-      ((%r2 %ok %rec %e) (bedrock chan_recv %r))
-      (%real (prim and %ok (prim lt 0 (prim bytes_len %rec))))
+; ag_ui_drain(jobs, rx, idx, recs, first, count, next, seen) -> (jobs, rx, idx, recs, next, seen): takes
+; queued results without waiting, at most 256 so that a fast scan cannot keep the window from redrawing
+(program [sched] ((%jobs (cap tx)) (%rx (cap rx)) (%idx bytes) (%recs bytes) (%first i64) (%count i64) (%next i64) (%seen i64)) -> ((cap tx) (cap rx) bytes bytes i64 i64)
+  ((%j9 %rx9 %i9 %r9 %n9 %s9 %k9)
+    (theta ((%j (cap tx) %jobs) (%r (cap rx) %rx) (%i bytes %idx) (%rs bytes %recs) (%n i64 %next) (%s i64 %seen) (%k i64 1))
+      ((%r2 %ok %rec %e) (bedrock chan_try_recv %r))
       ((%uok %up) (prim bytes_at %rec 4))
       ((%i2 %rs2)
-        (if (prim and %real (prim eq %up 1))
+        (if (prim and %ok (prim eq %up 1))
           (then ((%p %q) (call @ag_ui_insert %i %rs %rec)) (results %p %q))
           (else (results %i %rs))))
-      (%s2 (prim add %s (select %real 1 0)))
+      (%s2 (prim add %s (select %ok 1 0)))
       ((%j2 %n2) (call @ag_feed %j %first %count %n %s2))
-      (results (prim and %real %mark1) %j2 %r2 %i2 %rs2 %n2 %s2)))
-  (results %j9 %tx1 %rx9 %i9 %r9 %n9 %s9))
+      (results (prim and %ok (prim lt %k 256)) %j2 %r2 %i2 %rs2 %n2 %s2 (prim add %k 1))))
+  (results %j9 %rx9 %i9 %r9 %n9 %s9))
