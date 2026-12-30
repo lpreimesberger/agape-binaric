@@ -1,0 +1,23 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_restart(net, sched, jobs, tx, rx, first, count, ports) -> (net, sched, jobs, tx, rx, started):
+; drops the old channels, which stops their workers, and starts a scan on new ones. count 0 only stops.
+(program [net sched] ((%net (cap net)) (%sched (cap sched)) (%jobs (cap tx)) (%tx (cap tx)) (%rx (cap rx)) (%first i64) (%count i64) (%ports bytes)) -> ((cap net) (cap sched) (cap tx) (cap tx) (cap rx) i64)
+  ((%s1 %ch) (call @ag_chans %sched))
+  ((%n9 %s9 %j9 %t9 %r9 %st9)
+    (match %ch
+      (arm 0 (%jt %jr %rt %rr)
+        ((%o1 %e1) (bedrock tx_close/2 %jobs))
+        ((%o2 %e2) (bedrock tx_close/2 %tx))
+        ((%o3 %e3) (bedrock rx_close/2 %rx))
+        (%workers (select (prim lt %count 128) %count 128))
+        ((%n2 %s2 %jr2 %rt2 %started)
+          (if (prim lt 0 %count)
+            (then
+              ((%a %b %c %d %e) (call @ag_pool %net %s1 %jr %rt (call @ag_policy %first %count) %ports %workers))
+              (results %a %b %c %d %e))
+            (else (results %net %s1 %jr %rt 0))))
+        ((%o4 %e4) (bedrock rx_close/2 %jr2))
+        (results %n2 %s2 %jt %rt2 %rr %started))
+      (arm 1 (%e) (results %net %s1 %jobs %tx %rx 0))))
+  (results %n9 %s9 %j9 %t9 %r9 %st9))

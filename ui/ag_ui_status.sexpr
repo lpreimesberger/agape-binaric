@@ -1,0 +1,13 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_status(bad, busy, count, seen, up) -> str
+(program [] ((%bad bool) (%busy bool) (%count i64) (%seen i64) (%up i64)) -> (str)
+  (%nums (prim str_concat (prim i64_to_str %up) " up, " (prim i64_to_str %seen) " of " (prim i64_to_str %count) " scanned"))
+  (%s
+    (cond
+      (%bad (results "Not understood. Try 10.0.0.0/24 and 22,443,8022/ssh"))
+      ((prim eq %count 0) (results "Enter addresses and press Enter"))
+      (%busy (results (prim str_concat "Scanning: " %nums)))
+      ((prim lt %seen %count) (results (prim str_concat "Stopped: " %nums)))
+      (else (results (prim str_concat "Done: " %nums)))))
+  (results %s))

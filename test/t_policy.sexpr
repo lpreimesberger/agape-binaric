@@ -1,0 +1,5 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] ((%b bytes)) -> (bytes)
+  ((%ok %f %c) (call @ag_targets %b))
+  (results (call @ag_policy %f %c)))

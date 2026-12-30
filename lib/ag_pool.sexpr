@@ -1,0 +1,42 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_pool(net, sched, jobs, tx, policy, ports, workers) -> (net, sched, jobs, tx, started): spawns the
+; workers, each limited to policy. One running worker is enough to finish every job.
+(program [net sched] ((%net (cap net)) (%sched (cap sched)) (%jobs (cap rx)) (%tx (cap tx)) (%policy bytes) (%ports bytes) (%workers i64)) -> ((cap net) (cap sched) (cap rx) (cap tx) i64)
+  ((%net9 %s9 %j9 %tx9 %k9 %started9)
+    (theta ((%n (cap net) %net) (%s (cap sched) %sched) (%j (cap rx) %jobs) (%t (cap tx) %tx) (%k i64 0) (%started i64 0))
+      ((%t2 %tdup) (bedrock tx_dup %t))
+      ((%n2 %s2 %j2 %one)
+        (match %tdup
+          (arm 0 (%wtx)
+            ((%j3 %jdup) (bedrock rx_dup %j))
+            ((%n4 %s4 %o4)
+              (match %jdup
+                (arm 0 (%wj)
+                  ((%n5 %lim) (bedrock net_restrict %n %policy))
+                  ((%s5 %o5)
+                    (match %lim
+                      (arm 0 (%scoped)
+                        ((%s6 %sp) (spawn @ag_worker [net sched] ((cap net_scoped) (cap rx) (cap tx) bytes) %s %scoped %wj %wtx %ports))
+                        (%o6
+                          (match %sp
+                            (arm 0 () (results 1))
+                            (arm 1 (%c %r %x %a1 %e)
+                              ((%nok %nerr) (bedrock net_scoped_close/2 %c))
+                              ((%rok %rerr) (bedrock rx_close/2 %r))
+                              ((%tok %terr) (bedrock tx_close/2 %x))
+                              (results 0))))
+                        (results %s6 %o6))
+                      (arm 1 (%e)
+                        ((%rok %rerr) (bedrock rx_close/2 %wj))
+                        ((%tok %terr) (bedrock tx_close/2 %wtx))
+                        (results %s 0))))
+                  (results %n5 %s5 %o5))
+                (arm 1 (%e)
+                  ((%tok %terr) (bedrock tx_close/2 %wtx))
+                  (results %n %s 0))))
+            (results %n4 %s4 %j3 %o4))
+          (arm 1 (%e) (results %n %s %j 0))))
+      (%k2 (prim add %k 1))
+      (results (prim and (prim lt %k2 %workers) (prim eq %one 1)) %n2 %s2 %j2 %t2 %k2 (prim add %started %one))))
+  (results %net9 %s9 %j9 %tx9 %started9))

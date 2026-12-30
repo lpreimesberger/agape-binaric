@@ -1,0 +1,8 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_rec(idx, recs, k) -> record of the k-th host, or empty
+(program [] ((%idx bytes) (%recs bytes) (%k i64)) -> (bytes)
+  ((%ok %off) (prim bytes_u32_le %idx (prim add (prim shl %k 3) 4)))
+  ((%lok %len) (prim bytes_u16_le %recs %off))
+  ((%rok %rec) (prim bytes_slice %recs (prim add %off 2) %len))
+  (results (select (prim and %ok (prim lt -1 %k)) %rec #x"")))

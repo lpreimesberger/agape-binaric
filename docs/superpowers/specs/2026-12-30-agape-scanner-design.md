@@ -11,7 +11,7 @@ Order of work: shared library, then native CLI, then Copper GUI on the same libr
 | Layer | Contents | Effects |
 | --- | --- | --- |
 | `lib/` wire | ClientHello builder; ServerHello, alert and KEXINIT parsers; target and port parsing; rating | none |
-| `lib/` probes | connect, TLS probe, SSH probe, worker, pool | `net sched clock` |
+| `lib/` probes | connect, TLS probe, SSH probe, worker, pool | `net sched` |
 | `app/agape` | CLI, native binary | adds `io` |
 | `app/agape_ui` | Copper GUI, packed with `binaric-ui pack` | adds `ui` |
 
@@ -20,7 +20,7 @@ Order of work: shared library, then native CLI, then Copper GUI on the same libr
 `agape <targets> [-p <ports>] [--json]`
 
 - Targets: one IPv4 address, `a-b` range, or CIDR. At most 65536 addresses per run.
-- Ports: comma list, default `22,80,443,8443`.
+- Ports: comma list, default `22,80,443,8443`. `/tls` or `/ssh` after a port sets how it is checked.
 - Per host: status, open ports, TLS/SSH detail, rating. `--json` prints one JSON object per host.
 - Bad arguments: message on output, no scanning.
 
@@ -34,8 +34,8 @@ no ICMP in Binaric, so a host that drops everything looks the same as an empty a
 Each probe uses a new connection with a connect timeout and a `conn_set_deadline` over everything after.
 Replies are size-capped and treated as hostile. No probe authenticates or completes a handshake.
 
-Protocol is chosen by the peer: read briefly for an `SSH-` banner on port 22, TLS on 443 and 8443. Other
-ports are reported open and not rated.
+Protocol is chosen by port: SSH on 22, TLS on 443 and 8443, or as given by the suffix. Other ports are
+reported open and not rated.
 
 TLS, one connection each:
 
@@ -64,8 +64,10 @@ A failed legacy probe that was not clearly refused is reported as incomplete, ne
 
 ## Concurrency
 
-A bounded pool of workers, each with its own `(cap net_scoped)`, sending results on a typed channel. The
-GUI adds `chan_send_after_t` ticks to that channel so the event loop wakes while results are pending.
+A bounded pool of workers, each with its own `(cap net_scoped)`, taking addresses from a job
+channel and sending results on a `Bytes` channel (typed channels do not compile natively). At most 256 jobs are
+in flight, so the result queue cannot overflow. The GUI polls events with a 50 ms timeout while scanning and
+drains results between polls.
 
 ## Testing
 

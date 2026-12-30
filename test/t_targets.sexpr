@@ -1,0 +1,6 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] ((%b bytes)) -> (str)
+  ((%ok %f %c) (call @ag_targets %b))
+  (%good (prim str_concat (call @ag_ip_str %f) "+" (prim i64_to_str %c)))
+  (results (select %ok %good "bad")))

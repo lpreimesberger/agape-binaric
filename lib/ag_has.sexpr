@@ -1,0 +1,6 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_has(b, needle) -> b contains needle
+(program [] ((%b bytes) (%p bytes)) -> (bool)
+  ((%ok %i) (prim bytes_find %b 0 %p))
+  (results %ok))

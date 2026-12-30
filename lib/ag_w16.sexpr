@@ -1,0 +1,6 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_w16(v) -> two big-endian bytes
+(program [] ((%v i64)) -> (bytes)
+  (%b (prim bytes_concat (prim bytes_of_u8 (prim shr_u %v 8)) (prim bytes_of_u8 %v)))
+  (results %b))

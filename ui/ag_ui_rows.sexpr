@@ -1,0 +1,23 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_rows(b, c, th, w, h, idx, recs, sel, top) -> (b, c): the host list
+(program [] ((%b buf) (%c i64) (%th bytes) (%w i64) (%h i64) (%idx bytes) (%recs bytes) (%sel i64) (%top i64)) -> (buf i64)
+  (%n (prim shr_u (prim bytes_len %idx) 3))
+  ((%b9 %c9 %k9)
+    (theta ((%q buf %b) (%d i64 %c) (%k i64 %top))
+      (%y (prim add 108 (prim mul (prim sub %k %top) 28)))
+      (%fits (prim and (prim lt %k %n) (prim not (prim lt (prim add 108 %h) (prim add %y 28)))))
+      ((%q9 %d9)
+        (if %fits
+          (then
+            (%rec (call @ag_ui_rec %idx %recs %k))
+            ((%iok %ip) (prim bytes_u32_le %rec 0))
+            (%on (prim eq %k %sel))
+            ((%q1 %d1) (call @cu_rect %q %d 12 %y (select %on %w 0) 28 0 (call @cu_tok %th 12)))
+            ((%q2 %d2) (call @ag_ui_icon %q1 %d1 %th 20 (prim add %y 5) (call @ag_rec_rating %rec)))
+            ((%q3 %d3) (call @cu_label %q2 %d2 48 %y 126 28 0 1 13 (call @cu_tok %th 8) (prim str_as_bytes (call @ag_ip_str %ip))))
+            ((%q4 %d4) (call @cu_label %q3 %d3 178 %y (prim sub %w 174) 28 0 1 11 (call @cu_tok %th 9) (call @ag_ui_summary %rec)))
+            (results %q4 %d4))
+          (else (results %q %d))))
+      (results %fits %q9 %d9 (prim add %k 1))))
+  (results %b9 %c9))

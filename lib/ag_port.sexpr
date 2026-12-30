@@ -1,0 +1,20 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_port(net, host, port, kind) -> (net, state, rating, detail). state: 0 no answer, 1 refused, 2 open
+(program [net] ((%net (cap net_scoped)) (%host bytes) (%port i64) (%kind i64)) -> ((cap net_scoped) i64 i64 str)
+  ((%net1 %res) (bedrock net_scoped_connect_timeout %net %host %port 1000))
+  (%state
+    (match %res
+      (arm 0 (%c) ((%cok %cerr) (bedrock conn_close/2 %c)) (results 2))
+      (arm 1 (%e) (results (select (prim eq %e 111) 1 0)))))
+  (%open (prim eq %state 2))
+  ((%net2 %rate %text)
+    (cond
+      ((prim and %open (prim eq %kind 1))
+        ((%a %b %c) (call @ag_tls_check %net1 %host %port))
+        (results %a %b %c))
+      ((prim and %open (prim eq %kind 2))
+        ((%a %b %c) (call @ag_ssh_check %net1 %host %port))
+        (results %a %b %c))
+      (else (results %net1 0 ""))))
+  (results %net2 %state %rate %text))

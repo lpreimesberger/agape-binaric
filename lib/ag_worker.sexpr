@@ -1,0 +1,21 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_worker(net, jobs, tx, ports) -> ok: takes 4-byte LE addresses from jobs until it is closed and
+; sends one record for each. Stops early when the receiver is gone.
+(program [net sched] ((%net (cap net_scoped)) (%jobs (cap rx)) (%tx (cap tx)) (%ports bytes)) -> (bool)
+  ((%net9 %j9 %tx9 %ok9)
+    (theta ((%w (cap net_scoped) %net) (%j (cap rx) %jobs) (%t (cap tx) %tx) (%ok bool true))
+      ((%j2 %got %job %jerr) (bedrock chan_recv %j))
+      ((%w2 %t2 %sent)
+        (if %got
+          (then
+            ((%iok %ip) (prim bytes_u32_le %job 0))
+            ((%w3 %rec) (call @ag_host %w %ip %ports))
+            ((%t3 %s3 %e3) (bedrock chan_send %t %rec))
+            (results %w3 %t3 %s3))
+          (else (results %w %t false))))
+      (results %sent %w2 %j2 %t2 %sent)))
+  ((%jok %je) (bedrock rx_close/2 %j9))
+  ((%tok %terr) (bedrock tx_close/2 %tx9))
+  ((%nok %nerr) (bedrock net_scoped_close/2 %net9))
+  (results %ok9))

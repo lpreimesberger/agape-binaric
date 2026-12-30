@@ -1,0 +1,21 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_tls_rate(pq, group, modern, version, r11, r10, r30) -> (rating, detail). Each probe result is
+; 0 accepted, 1 refused, 2 no clear answer. Ratings: 1 shield, 2 unknown, 3 warning, 4 skull.
+(program [] ((%pq i64) (%grp i64) (%mod i64) (%ver i64) (%r11 i64) (%r10 i64) (%r30 i64)) -> (i64 str)
+  (%old (prim or (prim or (prim eq %r11 0) (prim eq %r10 0)) (prim eq %r30 0)))
+  (%gap (prim or (prim or (prim eq %r11 2) (prim eq %r10 2)) (prim eq %r30 2)))
+  (%s30 (select (prim eq %r30 0) " SSLv3" ""))
+  (%s10 (select (prim eq %r10 0) " TLS1.0" ""))
+  (%s11 (select (prim eq %r11 0) " TLS1.1" ""))
+  (%gname (select (prim eq %grp 4588) "X25519MLKEM768" (select (prim eq %grp 4587) "SecP256r1MLKEM768" "SecP384r1MLKEM1024")))
+  (%vname (select (prim eq %ver 772) "TLS1.3" "TLS1.2"))
+  (%note (select %gap "; legacy check incomplete" ""))
+  ((%rate %text)
+    (cond
+      (%old (results 4 (prim str_concat "accepts" %s30 %s10 %s11 %note)))
+      ((prim eq %pq 0) (results (select %gap 2 1) (prim str_concat "TLS1.3 " %gname %note)))
+      ((prim not (prim eq %mod 0)) (results 2 "no usable TLS reply"))
+      ((prim eq %pq 2) (results 2 (prim str_concat %vname "; PQC check incomplete" %note)))
+      (else (results 3 (prim str_concat %vname ", no PQC" %note)))))
+  (results %rate %text))

@@ -1,0 +1,5 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+(program [] ((%pq i64) (%g i64) (%m i64) (%v i64) (%a i64) (%b i64) (%c i64)) -> (str)
+  ((%r %t) (call @ag_tls_rate %pq %g %m %v %a %b %c))
+  (results (prim str_concat (prim i64_to_str %r) "," %t)))

@@ -1,0 +1,9 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_geo(w, h) -> (target width, ports x, ports width, button x, list width, list height)
+(program [] ((%w i64) (%h i64)) -> (i64 i64 i64 i64 i64 i64)
+  (%bx (prim sub %w 112))
+  (%tw (prim shr_u (prim sub %w 144) 1))
+  (%lw (call @cu_clamp (prim shr_u (prim mul %w 45) 7) 200 460))
+  (%lh (call @cu_clamp (prim sub %h 140) 0 100000))
+  (results %tw (prim add %tw 20) %tw %bx %lw %lh))

@@ -1,0 +1,9 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_edit(text, typed, backspace) -> text: printable ASCII only, at most 200 bytes
+(program [] ((%t bytes) (%add bytes) (%back bool)) -> (bytes)
+  (%n (prim bytes_len %t))
+  ((%cok %cut) (prim bytes_slice %t 0 (prim sub %n 1)))
+  (%clean (prim str_as_bytes (call @ag_ascii %add 40)))
+  (%long (prim lt 200 (prim add %n (prim bytes_len %clean))))
+  (results (select %back %cut (select %long %t (prim bytes_concat %t %clean)))))

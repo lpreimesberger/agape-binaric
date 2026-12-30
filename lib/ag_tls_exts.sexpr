@@ -1,0 +1,17 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_tls_exts(hs, pos, end, ver) -> (ok, ver, group): walks ServerHello extensions for the
+; supported_versions and key_share choices
+(program [] ((%hs bytes) (%pos i64) (%end i64) (%ver i64)) -> (bool i64 i64)
+  ((%p9 %ok9 %v9 %g9)
+    (theta ((%p i64 %pos) (%ok bool true) (%v i64 %ver) (%g i64 0))
+      ((%tok %ty) (call @ag_be %hs %p 2))
+      ((%lok %l) (call @ag_be %hs (prim add %p 2) 2))
+      (%at (prim add %p 4))
+      (%next (prim add %at %l))
+      ((%xok %x) (call @ag_be %hs %at 2))
+      (%fits (prim and (prim and %tok %lok) (prim not (prim lt %end %next))))
+      (%isv (prim and (prim eq %ty 43) (prim eq %l 2)))
+      (%isg (prim and (prim eq %ty 51) (prim lt 1 %l)))
+      (results (prim and %fits (prim lt %next %end)) %next %fits (select %isv %x %v) (select %isg %x %g))))
+  (results %ok9 %v9 %g9))

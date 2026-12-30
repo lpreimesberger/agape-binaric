@@ -1,0 +1,20 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_host(net, ip, ports) -> (net, record). record: u32 ip, u8 up, then for each open port u16 port,
+; u8 kind, u8 rating, u16 length, detail. Integers are little-endian.
+(program [net] ((%net (cap net_scoped)) (%ip i64) (%ports bytes)) -> ((cap net_scoped) bytes)
+  (%host (prim str_as_bytes (call @ag_ip_str %ip)))
+  (%n (prim bytes_len %ports))
+  ((%net9 %p9 %up9 %out9)
+    (theta ((%w (cap net_scoped) %net) (%p i64 0) (%up bool false) (%out bytes #x""))
+      ((%pok %port) (prim bytes_u16_le %ports %p))
+      ((%kok %kind) (prim bytes_at %ports (prim add %p 2)))
+      ((%w2 %state %rate %text) (call @ag_port %w %host %port %kind))
+      (%t (prim str_as_bytes %text))
+      (%entry (prim bytes_concat (prim bytes_of_u16_le %port) (prim bytes_of_u8 %kind) (prim bytes_of_u8 %rate)
+        (prim bytes_of_u16_le (prim bytes_len %t)) %t))
+      (%p2 (prim add %p 3))
+      (results (prim lt %p2 %n) %w2 %p2 (prim or %up (prim lt 0 %state))
+        (prim bytes_concat %out (select (prim eq %state 2) %entry #x"")))))
+  (%rec (prim bytes_concat (prim bytes_of_u32_le %ip) (select %up9 #x"01" #x"00") %out9))
+  (results %net9 %rec))

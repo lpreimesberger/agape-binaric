@@ -1,0 +1,11 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_tls_check(net, host, port) -> (net, rating, detail): all five TLS probes
+(program [net] ((%net (cap net_scoped)) (%host bytes) (%port i64)) -> ((cap net_scoped) i64 str)
+  ((%n1 %pq %pv %grp) (call @ag_tls_probe %net %host %port 772 true))
+  ((%n2 %mod %ver %mg) (call @ag_tls_probe %n1 %host %port 772 false))
+  ((%n3 %r11 %v11 %g11) (call @ag_tls_probe %n2 %host %port 770 false))
+  ((%n4 %r10 %v10 %g10) (call @ag_tls_probe %n3 %host %port 769 false))
+  ((%n5 %r30 %v30 %g30) (call @ag_tls_probe %n4 %host %port 768 false))
+  ((%rate %text) (call @ag_tls_rate %pq %grp %mod %ver %r11 %r10 %r30))
+  (results %n5 %rate %text))

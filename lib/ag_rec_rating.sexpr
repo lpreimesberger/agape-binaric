@@ -1,0 +1,12 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_rec_rating(record) -> the worst port rating
+(program [] ((%r bytes)) -> (i64)
+  (%n (prim bytes_len %r))
+  ((%p9 %m9)
+    (theta ((%p i64 5) (%m i64 0))
+      ((%ok %rate) (prim bytes_at %r (prim add %p 3)))
+      ((%lok %l) (prim bytes_u16_le %r (prim add %p 4)))
+      (%p2 (prim add %p (prim add 6 %l)))
+      (results (prim and %lok (prim lt %p2 %n)) %p2 (select (prim lt %m %rate) %rate %m))))
+  (results %m9))

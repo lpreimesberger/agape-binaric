@@ -1,0 +1,24 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ssh_check(net, host, port) -> (net, rating, detail): exchanges identification lines, reads the
+; server's KEXINIT and disconnects
+(program [net] ((%net (cap net_scoped)) (%host bytes) (%port i64)) -> ((cap net_scoped) i64 str)
+  ((%net1 %res) (bedrock net_scoped_connect_timeout %net %host %port 1500))
+  ((%st %ban %kex)
+    (match %res
+      (arm 0 (%c0)
+        ((%c1 %dok %derr) (bedrock conn_set_deadline %c0 3000))
+        ((%c2 %wok %werr) (bedrock conn_write %c1 (prim str_as_bytes "SSH-2.0-agape_0.1\r\n")))
+        ((%c9 %acc9 %st9 %b9 %k9)
+          (theta ((%c (cap conn) %c2) (%acc bytes #x"") (%s i64 0) (%b bytes #x"") (%k bytes #x""))
+            ((%cn %ok %data %e) (bedrock conn_read %c 4096))
+            (%acc2 (prim bytes_concat %acc %data))
+            ((%s2 %b2 %k2) (call @ag_ssh_parse %acc2))
+            (%more (prim and %ok (prim lt 0 (prim bytes_len %data))))
+            (%room (prim lt (prim bytes_len %acc2) 45000))
+            (results (prim and (prim and %more %room) (prim eq %s2 0)) %cn %acc2 %s2 %b2 %k2)))
+        ((%cok %cerr) (bedrock conn_close/2 %c9))
+        (results %st9 %b9 %k9))
+      (arm 1 (%e) (results 0 #x"" #x""))))
+  ((%rate %text) (call @ag_ssh_rate %st %ban %kex))
+  (results %net1 %rate %text))

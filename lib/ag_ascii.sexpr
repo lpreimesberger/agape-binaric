@@ -1,0 +1,20 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ascii(b, max) -> str: at most max bytes of untrusted text, with every byte outside printable
+; ASCII, and the quote and backslash, replaced by '?'. Safe for a terminal and inside JSON quotes.
+(program [] ((%b bytes) (%max i64)) -> (str)
+  (%len (prim bytes_len %b))
+  (%n (select (prim lt %max %len) %max %len))
+  ((%sok %s) (prim bytes_slice %b 0 %n))
+  (%buf0 (prim buf_of_bytes %s))
+  ((%buf9 %i9)
+    (theta ((%buf buf %buf0) (%i i64 0))
+      ((%b1 %gok %c) (prim buf_get %buf %i))
+      (%plain (prim and (prim lt 31 %c) (prim lt %c 127)))
+      (%special (prim or (prim eq %c 34) (prim eq %c 92)))
+      ((%b2 %wok) (prim buf_set %b1 %i (select (prim and %plain (prim not %special)) %c 63)))
+      (%i2 (prim add %i 1))
+      (results (prim lt %i2 %n) %b2 %i2)))
+  (%out (prim buf_freeze %buf9))
+  ((%ok %str) (prim str_from_bytes %out))
+  (results %str))

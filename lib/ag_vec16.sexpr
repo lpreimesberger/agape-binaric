@@ -1,0 +1,6 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_vec16(b) -> b behind its 16-bit big-endian length
+(program [] ((%b bytes)) -> (bytes)
+  (%r (prim bytes_concat (call @ag_w16 (prim bytes_len %b)) %b))
+  (results %r))

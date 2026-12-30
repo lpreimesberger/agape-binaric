@@ -1,0 +1,27 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_targets(b) -> (ok, first, count): one address, a-b, or a CIDR block. At most 65536 addresses.
+; Blocks larger than /31 leave out the network and broadcast addresses.
+(program [] ((%b bytes)) -> (bool i64 i64)
+  (%n (prim bytes_len %b))
+  ((%sl %si) (prim bytes_find %b 0 #x"2f"))
+  ((%da %di) (prim bytes_find %b 0 #x"2d"))
+  (%cut (select %sl %si (select %da %di %n)))
+  ((%lok %left) (prim bytes_slice %b 0 %cut))
+  ((%rok %right) (prim bytes_slice %b (prim add %cut 1) (prim sub (prim sub %n %cut) 1)))
+  ((%aok %a) (call @ag_ip_parse %left))
+  ((%ok %first %count)
+    (cond
+      (%sl
+        ((%pok %bits) (call @ag_dec %right))
+        (%good (prim and (prim and %aok %pok) (prim and (prim lt 15 %bits) (prim lt %bits 33))))
+        (%size (prim shl 1 (prim sub 32 %bits)))
+        (%net (prim bitand %a (prim sub 0 %size)))
+        (%trim (prim lt %bits 31))
+        (results %good (select %trim (prim add %net 1) %net) (select %trim (prim sub %size 2) %size)))
+      (%da
+        ((%zok %z) (call @ag_ip_parse %right))
+        (%c (prim add (prim sub %z %a) 1))
+        (results (prim and (prim and %aok %zok) (prim and (prim lt 0 %c) (prim lt %c 65537))) %a %c))
+      (else (results %aok %a 1))))
+  (results %ok (select %ok %first 0) (select %ok %count 0)))

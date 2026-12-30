@@ -1,0 +1,20 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_frame(w, h, target, ports, focus, busy, status, idx, recs, sel, top) -> BUI1 frame
+(program [] ((%w i64) (%h i64) (%target bytes) (%ports bytes) (%focus i64) (%busy bool) (%status bytes) (%idx bytes) (%recs bytes) (%sel i64) (%top i64)) -> (bytes)
+  (%th (call @cu_theme 0))
+  ((%tw %px %pw %bx %lw %lh) (call @ag_ui_geo %w %h))
+  (%muted (call @cu_tok %th 9))
+  ((%b0 %c0) (call @cu_frame_begin 32768 (call @cu_tok %th 0)))
+  ((%b1 %c1) (call @cu_action_bar %b0 %c0 %th 0 0 %w 36 (prim str_as_bytes "Agape Scanner")))
+  ((%b2 %c2) (call @ag_ui_field %b1 %c1 %th 12 46 %tw 28 %target (prim eq %focus 0)))
+  ((%b3 %c3) (call @ag_ui_field %b2 %c2 %th %px 46 %pw 28 %ports (prim eq %focus 1)))
+  ((%b4 %c4) (call @cu_button %b3 %c3 %th %bx 46 100 28 (prim str_as_bytes (select %busy "Stop" "Scan")) (select %busy 0 16)))
+  ((%b5 %c5) (call @cu_label %b4 %c4 48 84 126 20 0 1 11 %muted (prim str_as_bytes "ADDRESS")))
+  ((%b6 %c6) (call @cu_label %b5 %c5 178 84 200 20 0 1 11 %muted (prim str_as_bytes "OPEN PORTS")))
+  ((%b7 %c7) (call @ag_ui_rows %b6 %c6 %th %lw %lh %idx %recs %sel %top))
+  (%dx (prim add %lw 24))
+  ((%b8 %c8) (call @ag_ui_detail %b7 %c7 %th %dx 84 (prim sub (prim sub %w %dx) 12) (prim add %lh 24) (call @ag_ui_rec %idx %recs %sel)))
+  ((%b9 %c9) (call @cu_status_bar %b8 %c8 %th 0 (prim sub %h 24) %w 24 %status (prim str_as_bytes "no ping: silent hosts are not listed")))
+  ((%ok %frame) (call @cu_frame_end %b9 %c9))
+  (results %frame))

@@ -1,0 +1,36 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ssh_parse(b) -> (status, banner, kex list). status: 0 need more, 1 KEXINIT read,
+; 2 server speaks SSH protocol 1, 3 not understood
+(program [] ((%b bytes)) -> (i64 bytes bytes)
+  (%at0 (call @ag_starts %b #x"5353482d"))
+  ((%f %fi) (prim bytes_find %b 0 #x"0a5353482d"))
+  (%start (select %at0 0 (prim add %fi 1)))
+  ((%nl %end) (prim bytes_find %b %start #x"0a"))
+  (%line (prim and (prim or %at0 %f) %nl))
+  ((%st %ban %kex)
+    (if %line
+      (then
+        ((%lok %raw) (prim bytes_slice %b %start (prim sub %end %start)))
+        ((%cr %cri) (prim bytes_find %raw 0 #x"0d"))
+        ((%tok %trim) (prim bytes_slice %raw 0 %cri))
+        (%banner (select %cr %trim %raw))
+        (%p (prim add %end 1))
+        ((%pok %plen) (call @ag_be %b %p 4))
+        ((%tyok %ty) (prim bytes_at %b (prim add %p 5)))
+        ((%nok %nlen) (call @ag_be %b (prim add %p 22) 4))
+        ((%kok %k) (prim bytes_slice %b (prim add %p 26) %nlen))
+        ((%full %pkt) (prim bytes_slice %b (prim add %p 4) %plen))
+        (%size (prim and (prim lt 25 %plen) (prim lt %plen 35001)))
+        ((%s2 %k2)
+          (cond
+            ((call @ag_starts %banner #x"5353482d312e") (results 2 #x""))
+            ((prim not (call @ag_starts %banner #x"5353482d322e302d")) (results 3 #x""))
+            ((prim not %pok) (results 0 #x""))
+            ((prim or (prim not %size) (prim and %tyok (prim not (prim eq %ty 20)))) (results 3 #x""))
+            ((prim not %full) (results 0 #x""))
+            ((prim and %kok (prim not (prim lt %plen (prim add %nlen 22)))) (results 1 %k))
+            (else (results 3 #x""))))
+        (results %s2 %banner %k2))
+      (else (results 0 #x"" #x""))))
+  (results %st %ban %kex))

@@ -1,0 +1,18 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_feed(jobs, first, count, next, seen) -> (jobs, next): queues addresses until 256 are unanswered.
+; The result queue holds 4096, so it can never overflow and drop a result.
+(program [sched] ((%jobs (cap tx)) (%first i64) (%count i64) (%next i64) (%seen i64)) -> ((cap tx) i64)
+  (%cap (prim add %seen 256))
+  (%stop (select (prim lt %count %cap) %count %cap))
+  ((%j9 %n9)
+    (if (prim lt %next %stop)
+      (then
+        ((%j8 %n8)
+          (theta ((%j (cap tx) %jobs) (%n i64 %next))
+            ((%j2 %ok %e) (bedrock chan_send %j (prim bytes_of_u32_le (prim add %first %n))))
+            (%n2 (select %ok (prim add %n 1) %n))
+            (results (prim and %ok (prim lt %n2 %stop)) %j2 %n2)))
+        (results %j8 %n8))
+      (else (results %jobs %next))))
+  (results %j9 %n9))

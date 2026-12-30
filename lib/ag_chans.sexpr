@@ -1,0 +1,20 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_chans(sched) -> (sched, sum (job tx, job rx, result tx, result rx) (errno))
+(program [sched] ((%s (cap sched))) -> ((cap sched) (sum ((cap tx) (cap rx) (cap tx) (cap rx)) (i64)))
+  ((%s1 %a) (bedrock chan_new %s))
+  ((%s9 %r9)
+    (match %a
+      (arm 0 (%jt %jr)
+        ((%s2 %b) (bedrock chan_new %s1))
+        (%r
+          (match %b
+            (arm 0 (%rt %rr) (%v (inject (sum ((cap tx) (cap rx) (cap tx) (cap rx)) (i64)) 0 %jt %jr %rt %rr)) (results %v))
+            (arm 1 (%e)
+              ((%o1 %e1) (bedrock tx_close/2 %jt))
+              ((%o2 %e2) (bedrock rx_close/2 %jr))
+              (%v (inject (sum ((cap tx) (cap rx) (cap tx) (cap rx)) (i64)) 1 %e))
+              (results %v))))
+        (results %s2 %r))
+      (arm 1 (%e) (%v (inject (sum ((cap tx) (cap rx) (cap tx) (cap rx)) (i64)) 1 %e)) (results %s1 %v))))
+  (results %s9 %r9))

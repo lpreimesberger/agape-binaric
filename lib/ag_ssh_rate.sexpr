@@ -1,0 +1,15 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ssh_rate(status, banner, kex) -> (rating, detail)
+(program [] ((%st i64) (%ban bytes) (%kex bytes)) -> (i64 str)
+  (%b (call @ag_ascii %ban 80))
+  (%sha1 (call @ag_has %kex #x"2d73686131"))
+  (%pq (prim or (call @ag_has %kex #x"6d6c6b656d") (call @ag_has %kex #x"736e74727570373631")))
+  ((%r %t)
+    (cond
+      ((prim eq %st 2) (results 4 (prim str_concat %b ", accepts SSH-1")))
+      ((prim not (prim eq %st 1)) (results 2 "no usable SSH reply"))
+      (%sha1 (results 4 (prim str_concat %b ", SHA-1 key exchange")))
+      (%pq (results 1 (prim str_concat %b ", PQC key exchange")))
+      (else (results 3 (prim str_concat %b ", no PQC")))))
+  (results %r %t))

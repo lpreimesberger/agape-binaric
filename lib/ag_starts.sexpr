@@ -1,0 +1,6 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_starts(b, prefix) -> b begins with prefix
+(program [] ((%b bytes) (%p bytes)) -> (bool)
+  ((%ok %s) (prim bytes_slice %b 0 (prim bytes_len %p)))
+  (results (prim and %ok (prim bytes_eq %s %p))))

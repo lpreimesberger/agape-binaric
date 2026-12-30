@@ -1,0 +1,11 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_be(b, off, n) -> (ok, v): big-endian unsigned integer of n bytes (1..7); (false, 0) out of range
+(program [] ((%b bytes) (%off i64) (%n i64)) -> (bool i64)
+  ((%ok %s) (prim bytes_slice %b %off %n))
+  ((%i9 %v9)
+    (theta ((%i i64 0) (%v i64 0))
+      ((%xok %x) (prim bytes_at %s %i))
+      (%i2 (prim add %i 1))
+      (results (prim lt %i2 %n) %i2 (prim bitor (prim shl %v 8) %x))))
+  (results %ok (select %ok %v9 0)))

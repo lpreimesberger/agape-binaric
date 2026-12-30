@@ -1,0 +1,12 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_rate_name(rating, json) -> str
+(program [] ((%r i64) (%json bool)) -> (str)
+  (%s
+    (cond
+      ((prim eq %r 4) (results (select %json "skull" "☠️ ")))
+      ((prim eq %r 3) (results (select %json "warning" "⚠️ ")))
+      ((prim eq %r 2) (results (select %json "unknown" "? ")))
+      ((prim eq %r 1) (results (select %json "shield" "🛡️ ")))
+      (else (results (select %json "unrated" "- ")))))
+  (results %s))

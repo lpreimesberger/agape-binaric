@@ -1,0 +1,31 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_tls_probe(net, host, port, ver, pq) -> (net, result, version, group): sends one ClientHello and
+; reads the first reply. result: 0 accepted, 1 refused (alert, close or reset), 2 no clear answer
+(program [net] ((%net (cap net_scoped)) (%host bytes) (%port i64) (%ver i64) (%pq bool)) -> ((cap net_scoped) i64 i64 i64)
+  (%hello (call @ag_tls_hello %ver %pq))
+  ((%net1 %res) (bedrock net_scoped_connect_timeout %net %host %port 1500))
+  ((%r %v %g)
+    (match %res
+      (arm 0 (%c0)
+        ((%c1 %dok %derr) (bedrock conn_set_deadline %c0 3000))
+        ((%c2 %wok %werr) (bedrock conn_write %c1 %hello))
+        ((%c9 %acc9 %st9 %v9 %g9 %err9)
+          (theta ((%c (cap conn) %c2) (%acc bytes #x"") (%st i64 0) (%sv i64 0) (%sg i64 0) (%err i64 0))
+            ((%cn %ok %data %e) (bedrock conn_read %c 4096))
+            (%acc2 (prim bytes_concat %acc %data))
+            ((%st2 %v2 %g2) (call @ag_tls_parse %acc2))
+            (%more (prim and %ok (prim lt 0 (prim bytes_len %data))))
+            (%room (prim lt (prim bytes_len %acc2) 20000))
+            (results (prim and (prim and %more %room) (prim eq %st2 0)) %cn %acc2 %st2 %v2 %g2 (select %ok 0 %e))))
+        ((%cok %cerr) (bedrock conn_close/2 %c9))
+        (%legacy (prim lt %ver 771))
+        (%isnew (prim or (prim eq %v9 771) (prim eq %v9 772)))
+        (%pqgrp (prim and (prim lt 4586 %g9) (prim lt %g9 4590)))
+        (%fit (select %pq (prim and (prim eq %v9 772) %pqgrp) (select %legacy (prim eq %v9 %ver) %isnew)))
+        (%gone (prim and (prim eq (prim bytes_len %acc9) 0) (prim or (prim eq %err9 0) (prim eq %err9 104))))
+        (%refused (prim or (prim eq %st9 2) (prim and (prim eq %st9 0) %gone)))
+        (%accepted (prim and (prim eq %st9 1) %fit))
+        (results (select %accepted 0 (select %refused 1 2)) %v9 %g9))
+      (arm 1 (%e) (results 2 0 0))))
+  (results %net1 %r %v %g))

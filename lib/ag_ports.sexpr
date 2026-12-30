@@ -1,0 +1,29 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ports(b) -> (ok, packed): "22,443,8022/ssh,4433/tls" to 3-byte entries of LE port and kind.
+; kind: 0 open check only, 1 TLS, 2 SSH. 22 defaults to SSH, 443 and 8443 to TLS.
+(program [] ((%b bytes)) -> (bool bytes)
+  (%s (prim bytes_concat %b #x"2c"))
+  (%n (prim bytes_len %s))
+  ((%p9 %out9 %ok9)
+    (theta ((%p i64 0) (%out bytes #x"") (%ok bool true))
+      ((%f %comma) (prim bytes_find %s %p #x"2c"))
+      ((%iok %item) (prim bytes_slice %s %p (prim sub %comma %p)))
+      ((%sl %si) (prim bytes_find %item 0 #x"2f"))
+      (%ilen (prim bytes_len %item))
+      (%cut (select %sl %si %ilen))
+      ((%nok %num) (prim bytes_slice %item 0 %cut))
+      ((%xok %suffix) (prim bytes_slice %item %cut (prim sub %ilen %cut)))
+      ((%dok %port) (call @ag_dec %num))
+      (%tls (prim bytes_eq %suffix #x"2f746c73"))
+      (%ssh (prim bytes_eq %suffix #x"2f737368"))
+      (%dtls (prim or (prim eq %port 443) (prim eq %port 8443)))
+      (%dflt (select %dtls 1 (select (prim eq %port 22) 2 0)))
+      (%kind (select %tls 1 (select %ssh 2 %dflt)))
+      (%good (prim and (prim and %dok (prim and (prim lt 0 %port) (prim lt %port 65536)))
+        (prim or (prim not %sl) (prim or %tls %ssh))))
+      (%p2 (prim add %comma 1))
+      (%ok2 (prim and %ok %good))
+      (results (prim and %ok2 (prim lt %p2 %n)) %p2
+        (prim bytes_concat %out (prim bytes_of_u16_le %port) (prim bytes_of_u8 %kind)) %ok2)))
+  (results %ok9 (select %ok9 %out9 #x"")))

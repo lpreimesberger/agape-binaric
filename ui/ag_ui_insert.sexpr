@@ -1,0 +1,20 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_insert(idx, recs, rec) -> (idx, recs): recs is an append-only store of u16-length-prefixed
+; records, idx is 8 bytes per host (u32 ip, u32 offset) sorted by ip
+(program [] ((%idx bytes) (%recs bytes) (%rec bytes)) -> (bytes bytes)
+  ((%iok %ip) (prim bytes_u32_le %rec 0))
+  (%n (prim shr_u (prim bytes_len %idx) 3))
+  ((%lo9 %hi9)
+    (theta ((%lo i64 0) (%hi i64 %n))
+      (%mid (prim shr_u (prim add %lo %hi) 1))
+      ((%mok %v) (prim bytes_u32_le %idx (prim shl %mid 3)))
+      (%right (prim and (prim lt %lo %hi) (prim and %mok (prim lt %v %ip))))
+      (%lo2 (select %right (prim add %mid 1) %lo))
+      (%hi2 (select %right %hi %mid))
+      (results (prim lt %lo2 %hi2) %lo2 %hi2)))
+  (%at (prim shl %lo9 3))
+  ((%aok %a) (prim bytes_slice %idx 0 %at))
+  ((%bok %b) (prim bytes_slice %idx %at (prim sub (prim bytes_len %idx) %at)))
+  (%entry (prim bytes_concat (prim bytes_of_u32_le %ip) (prim bytes_of_u32_le (prim bytes_len %recs))))
+  (results (prim bytes_concat %a %entry %b) (prim bytes_concat %recs (prim bytes_of_u16_le (prim bytes_len %rec)) %rec)))

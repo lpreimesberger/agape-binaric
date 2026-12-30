@@ -1,0 +1,12 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_summary(record) -> open port numbers, or a note
+(program [] ((%r bytes)) -> (bytes)
+  (%n (prim bytes_len %r))
+  ((%p9 %s9)
+    (theta ((%p i64 5) (%s str ""))
+      ((%ok %port) (prim bytes_u16_le %r %p))
+      ((%lok %l) (prim bytes_u16_le %r (prim add %p 4)))
+      (%p2 (prim add %p (prim add 6 %l)))
+      (results (prim and %lok (prim lt %p2 %n)) %p2 (select %ok (prim str_concat %s (prim i64_to_str %port) " ") %s))))
+  (results (prim str_as_bytes (select (prim str_eq %s9 "") "no open ports" %s9))))

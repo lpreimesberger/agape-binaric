@@ -1,0 +1,18 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_args(args) -> (args, ok, target, ports, json): one target, -p <ports>, --json
+(program [io] ((%args (cap args))) -> ((cap args) bool bytes bytes bool)
+  ((%a1 %n) (bedrock args_count %args))
+  ((%a9 %i9 %ok9 %t9 %p9 %j9 %seen9)
+    (theta ((%a (cap args) %a1) (%i i64 0) (%ok bool true) (%t bytes #x"") (%p bytes (prim str_as_bytes "22,80,443,8443")) (%j bool false) (%seen bool false))
+      ((%b1 %gok %arg) (bedrock args_get %a %i))
+      ((%b2 %vok %val) (bedrock args_get %b1 (prim add %i 1)))
+      (%isp (prim bytes_eq %arg #x"2d70"))
+      (%isj (prim bytes_eq %arg (prim str_as_bytes "--json")))
+      (%isflag (call @ag_starts %arg #x"2d"))
+      (%ist (prim not %isflag))
+      (%good (prim or (prim or (prim and %isp %vok) %isj) (prim and %ist (prim not %seen))))
+      (%ok2 (prim and (prim and %ok %gok) %good))
+      (%i2 (prim add %i (select %isp 2 1)))
+      (results (prim and %ok2 (prim lt %i2 %n)) %b2 %i2 %ok2 (select %ist %arg %t) (select %isp %val %p) (prim or %j %isj) (prim or %seen %ist))))
+  (results %a9 (prim and %ok9 %seen9) %t9 %p9 %j9))

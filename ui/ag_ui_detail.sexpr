@@ -1,0 +1,30 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_detail(b, c, th, x, y, w, h, record) -> (b, c): each open port of the selected host
+(program [] ((%b buf) (%c i64) (%th bytes) (%x i64) (%y i64) (%w i64) (%h i64) (%rec bytes)) -> (buf i64)
+  (%n (prim bytes_len %rec))
+  ((%iok %ip) (prim bytes_u32_le %rec 0))
+  (%title (select (prim eq %n 0) "Select a host" (call @ag_ip_str %ip)))
+  ((%b1 %c1 %ix %iy %iw %ih) (call @cu_tile %b %c %th %x %y %w %h (prim str_as_bytes %title) 0))
+  ((%b9 %c9 %p9 %y9)
+    (theta ((%q buf %b1) (%d i64 %c1) (%p i64 5) (%yy i64 %iy))
+      ((%pok %port) (prim bytes_u16_le %rec %p))
+      ((%kok %kind) (prim bytes_at %rec (prim add %p 2)))
+      ((%rok %rate) (prim bytes_at %rec (prim add %p 3)))
+      ((%lok %l) (prim bytes_u16_le %rec (prim add %p 4)))
+      ((%dok %text) (prim bytes_slice %rec (prim add %p 6) %l))
+      (%more (prim and (prim and %lok %dok) (prim lt %yy (prim add %y %h))))
+      ((%q9 %d9)
+        (if %more
+          (then
+            (%svc (select (prim eq %kind 1) " TLS" (select (prim eq %kind 2) " SSH" " open")))
+            (%head (prim str_as_bytes (prim str_concat (prim i64_to_str %port) %svc)))
+            ((%q1 %d1) (call @ag_ui_icon %q %d %th %ix (prim add %yy 3) %rate))
+            ((%q2 %d2) (call @cu_label %q1 %d1 (prim add %ix 28) %yy (prim sub %iw 28) 24 0 2 14 (call @cu_tok %th 8) %head))
+            ((%q3 %d3) (call @cu_text %q2 %d2 (prim add %ix 28) (prim add %yy 24) (prim sub %iw 28) 1 12 (call @cu_tok %th 9) %text))
+            (results %q3 %d3))
+          (else (results %q %d))))
+      (%p2 (prim add %p (prim add 6 %l)))
+      (results (prim and %more (prim lt %p2 %n)) %q9 %d9 %p2 (prim add %yy (select (prim eq %l 0) 32 64)))))
+  ((%b10 %c10) (call @cu_tile_end %b9 %c9))
+  (results %b10 %c10))

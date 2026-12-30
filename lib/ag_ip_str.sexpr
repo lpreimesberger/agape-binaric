@@ -1,0 +1,9 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ip_str(address) -> dotted quad
+(program [] ((%v i64)) -> (str)
+  (%a (prim i64_to_str (prim bitand (prim shr_u %v 24) 255)))
+  (%b (prim i64_to_str (prim bitand (prim shr_u %v 16) 255)))
+  (%c (prim i64_to_str (prim bitand (prim shr_u %v 8) 255)))
+  (%d (prim i64_to_str (prim bitand %v 255)))
+  (results (prim str_concat %a "." %b "." %c "." %d)))

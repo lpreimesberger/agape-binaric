@@ -1,0 +1,9 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_policy(first, count) -> the smallest cidr: policy covering the targets
+(program [] ((%first i64) (%count i64)) -> (bytes)
+  (%last (prim sub (prim add %first %count) 1))
+  (%host (prim sub 64 (prim clz (prim bitxor %first %last))))
+  (%net (prim bitand %first (prim sub 0 (prim shl 1 %host))))
+  (%s (prim str_concat "cidr:" (call @ag_ip_str %net) "/" (prim i64_to_str (prim sub 32 %host))))
+  (results (prim str_as_bytes %s)))

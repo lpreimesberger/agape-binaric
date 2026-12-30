@@ -1,0 +1,9 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ui_field(b, c, th, x, y, w, h, text, focused) -> (b, c): one-line text field
+(program [] ((%b buf) (%c i64) (%th bytes) (%x i64) (%y i64) (%w i64) (%h i64) (%text bytes) (%focus bool)) -> (buf i64)
+  ((%b1 %c1) (call @cu_rect %b %c %x %y %w %h 4 (call @cu_tok %th 4)))
+  ((%b2 %c2) (call @cu_border %b1 %c1 %x %y %w %h 4 1 (call @cu_tok %th (select %focus 7 6))))
+  (%shown (select %focus (prim bytes_concat %text #x"7c") %text))
+  ((%b3 %c3) (call @cu_label %b2 %c2 (prim add %x 8) %y (prim sub %w 16) %h 0 1 13 (call @cu_tok %th 8) %shown))
+  (results %b3 %c3))

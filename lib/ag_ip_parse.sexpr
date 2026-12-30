@@ -1,0 +1,15 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_ip_parse(b) -> (ok, address): strict dotted-quad IPv4
+(program [] ((%b bytes)) -> (bool i64)
+  (%s (prim bytes_concat %b #x"2e"))
+  ((%k9 %p9 %v9 %ok9)
+    (theta ((%k i64 0) (%p i64 0) (%v i64 0) (%ok bool true))
+      ((%f %dot) (prim bytes_find %s %p #x"2e"))
+      ((%sok %part) (prim bytes_slice %s %p (prim sub %dot %p)))
+      ((%dok %d) (call @ag_dec %part))
+      (%ok2 (prim and (prim and %ok %f) (prim and %dok (prim lt %d 256))))
+      (%k2 (prim add %k 1))
+      (results (prim and %ok2 (prim lt %k2 4)) %k2 (prim add %dot 1) (prim bitor (prim shl %v 8) %d) %ok2)))
+  (%ok (prim and %ok9 (prim eq %p9 (prim bytes_len %s))))
+  (results %ok (select %ok %v9 0)))

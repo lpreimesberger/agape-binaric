@@ -1,0 +1,49 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_tls_parse(b) -> (status, version, group) for the start of a server's reply.
+; status: 0 need more, 1 ServerHello or HelloRetryRequest, 2 alert, 3 not understood.
+; One leading warning alert (for example unrecognized_name) is skipped.
+(program [] ((%b bytes)) -> (i64 i64 i64)
+  ((%k0 %t0) (prim bytes_at %b 0))
+  ((%k5 %lvl) (prim bytes_at %b 5))
+  ((%k6 %desc) (prim bytes_at %b 6))
+  (%warn (prim and (prim and (prim eq %t0 21) (prim eq %lvl 1)) (prim and %k6 (prim not (prim eq %desc 0)))))
+  (%base (select %warn 7 0))
+  ((%tok %type) (prim bytes_at %b %base))
+  ((%lok %rlen) (call @ag_be %b (prim add %base 3) 2))
+  ((%rok %hs) (prim bytes_slice %b (prim add %base 5) %rlen))
+  (%hslen (prim bytes_len %hs))
+  (%known (prim or (prim eq %type 21) (prim eq %type 22)))
+  (%bad0 (prim or (prim and %tok (prim not %known)) (prim lt 16640 %rlen)))
+  ((%st %ver %grp)
+    (cond
+      (%bad0 (results 3 0 0))
+      ((prim not (prim and %lok %rok)) (results 0 0 0))
+      ((prim eq %type 21) (results (select (prim eq %rlen 2) 2 3) 0 0))
+      (else
+        ((%hok %ht) (prim bytes_at %hs 0))
+        ((%mok %mlen) (call @ag_be %hs 1 3))
+        ((%vok %v) (call @ag_be %hs 4 2))
+        ((%sok %sid) (prim bytes_at %hs 38))
+        (%end (prim add %mlen 4))
+        (%e (prim add %sid 42))
+        (%shape (prim and (prim and (prim eq %ht 2) (prim and %sok (prim lt %sid 33)))
+          (prim and (prim not (prim lt %hslen %end)) (prim not (prim lt %end %e)))))
+        ((%s2 %v2 %g2)
+          (cond
+            ((prim not %shape) (results 3 0 0))
+            ((prim eq %e %end) (results 1 %v 0))
+            (else
+              ((%xok %xlen) (call @ag_be %hs %e 2))
+              (%from (prim add %e 2))
+              (%exact (prim and %xok (prim eq (prim add %from %xlen) %end)))
+              ((%s3 %v3 %g3)
+                (cond
+                  ((prim not %exact) (results 3 0 0))
+                  ((prim eq %xlen 0) (results 1 %v 0))
+                  (else
+                    ((%eok %ev %eg) (call @ag_tls_exts %hs %from %end %v))
+                    (results (select %eok 1 3) (select %eok %ev 0) (select %eok %eg 0)))))
+              (results %s3 %v3 %g3))))
+        (results %s2 %v2 %g2))))
+  (results %st %ver %grp))

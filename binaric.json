@@ -1,0 +1,741 @@
+{
+ "schema_version": 1,
+ "name": "agape-scanner",
+ "license": "MIT",
+ "copyright": [
+  "Copyright (c) 2026 Creative Artistic Technology Camp"
+ ],
+ "store": ".build/store",
+ "roots": {
+  "ag_args": "ag_args",
+  "ag_ascii": "ag_ascii",
+  "ag_be": "ag_be",
+  "ag_dec": "ag_dec",
+  "ag_has": "ag_has",
+  "ag_host": "ag_host",
+  "ag_ip_parse": "ag_ip_parse",
+  "ag_ip_str": "ag_ip_str",
+  "ag_policy": "ag_policy",
+  "ag_pool": "ag_pool",
+  "ag_port": "ag_port",
+  "ag_ports": "ag_ports",
+  "ag_rate_name": "ag_rate_name",
+  "ag_rec_rating": "ag_rec_rating",
+  "ag_render": "ag_render",
+  "ag_ssh_check": "ag_ssh_check",
+  "ag_ssh_parse": "ag_ssh_parse",
+  "ag_ssh_rate": "ag_ssh_rate",
+  "ag_starts": "ag_starts",
+  "ag_targets": "ag_targets",
+  "ag_tls_check": "ag_tls_check",
+  "ag_tls_exts": "ag_tls_exts",
+  "ag_tls_hello": "ag_tls_hello",
+  "ag_tls_parse": "ag_tls_parse",
+  "ag_tls_probe": "ag_tls_probe",
+  "ag_tls_rate": "ag_tls_rate",
+  "ag_vec16": "ag_vec16",
+  "ag_w16": "ag_w16",
+  "ag_worker": "ag_worker",
+  "t_policy": "t_policy",
+  "t_ports": "t_ports",
+  "t_ssh": "t_ssh",
+  "t_targets": "t_targets",
+  "t_tls_parse": "t_tls_parse",
+  "t_tls_rate": "t_tls_rate"
+ },
+ "targets": {},
+ "tests": [
+  {
+   "name": "tls-hrr",
+   "root": "t_tls_parse",
+   "args": [
+    "0x16030300580200005403030000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000130100000c002b000203040033000211ec"
+   ],
+   "expect_str": "1,772,4588"
+  },
+  {
+   "name": "tls-group-first",
+   "root": "t_tls_parse",
+   "args": [
+    "0x1603030038020000340303000000000000000000000000000000000000000000000000000000000000000000130100000c00330002001d002b00020304"
+   ],
+   "expect_str": "1,772,29"
+  },
+  {
+   "name": "tls-tls12-noext",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002a020000260303000000000000000000000000000000000000000000000000000000000000000000130100"
+   ],
+   "expect_str": "1,771,0"
+  },
+  {
+   "name": "tls-empty-exts",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002c0200002803030000000000000000000000000000000000000000000000000000000000000000001301000000"
+   ],
+   "expect_str": "1,771,0"
+  },
+  {
+   "name": "tls-ssl3",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002a020000260300000000000000000000000000000000000000000000000000000000000000000000130100"
+   ],
+   "expect_str": "1,768,0"
+  },
+  {
+   "name": "tls-trailing-msg",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303003002000028030300000000000000000000000000000000000000000000000000000000000000000013010000000b000000"
+   ],
+   "expect_str": "1,771,0"
+  },
+  {
+   "name": "tls-empty",
+   "root": "t_tls_parse",
+   "args": [
+    "0x"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-one-byte",
+   "root": "t_tls_parse",
+   "args": [
+    "0x16"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-cut-4",
+   "root": "t_tls_parse",
+   "args": [
+    "0x16030300"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-cut-5",
+   "root": "t_tls_parse",
+   "args": [
+    "0x1603030058"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-cut-20",
+   "root": "t_tls_parse",
+   "args": [
+    "0x1603030058020000540303000000000000000000"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-cut-50",
+   "root": "t_tls_parse",
+   "args": [
+    "0x1603030058020000540303000000000000000000000000000000000000000000000000000000000000000020000000000000"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-cut-92",
+   "root": "t_tls_parse",
+   "args": [
+    "0x16030300580200005403030000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000130100000c002b000203040033000211"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-alert",
+   "root": "t_tls_parse",
+   "args": [
+    "0x15030300020228"
+   ],
+   "expect_str": "2,0,0"
+  },
+  {
+   "name": "tls-warn-then-hello",
+   "root": "t_tls_parse",
+   "args": [
+    "0x1503030002017016030300580200005403030000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000130100000c002b000203040033000211ec"
+   ],
+   "expect_str": "1,772,4588"
+  },
+  {
+   "name": "tls-warn-alone",
+   "root": "t_tls_parse",
+   "args": [
+    "0x15030300020170"
+   ],
+   "expect_str": "0,0,0"
+  },
+  {
+   "name": "tls-close-notify",
+   "root": "t_tls_parse",
+   "args": [
+    "0x15030300020100"
+   ],
+   "expect_str": "2,0,0"
+  },
+  {
+   "name": "tls-http",
+   "root": "t_tls_parse",
+   "args": [
+    "0x485454502f312e3120343030"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-huge-record",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303ffff"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-empty-record",
+   "root": "t_tls_parse",
+   "args": [
+    "0x1603030000"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-ext-overrun",
+   "root": "t_tls_parse",
+   "args": [
+    "0x16030300320200002e03030000000000000000000000000000000000000000000000000000000000000000001301000006002bffff0304"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-ext-stub",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002d020000290303000000000000000000000000000000000000000000000000000000000000000000130100000100"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-sid-overrun",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002c0200002803030000000000000000000000000000000000000000000000000000000000000000c81301000000"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-not-server-hello",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002c0100002803030000000000000000000000000000000000000000000000000000000000000000001301000000"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "tls-msg-overrun",
+   "root": "t_tls_parse",
+   "args": [
+    "0x160303002c02ff002803030000000000000000000000000000000000000000000000000000000000000000001301000000"
+   ],
+   "expect_str": "3,0,0"
+  },
+  {
+   "name": "ssh-mlkem",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000003f041400000000000000000000000000000000000000156d6c6b656d3736387832353531392d7368613235360000000000000000000000000000000000000000"
+   ],
+   "expect_str": "1,1,SSH-2.0-x, PQC key exchange"
+  },
+  {
+   "name": "ssh-sntrup",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000004c04140000000000000000000000000000000000000022736e747275703736317832353531392d736861353132406f70656e7373682e636f6d0000000000000000000000000000000000000000"
+   ],
+   "expect_str": "1,1,SSH-2.0-x, PQC key exchange"
+  },
+  {
+   "name": "ssh-plain",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000003b04140000000000000000000000000000000000000011637572766532353531392d7368613235360000000000000000000000000000000000000000"
+   ],
+   "expect_str": "1,3,SSH-2.0-x, no PQC"
+  },
+  {
+   "name": "ssh-sha1",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000005b04140000000000000000000000000000000000000031736e747275703736317832353531392d7368613531322c6469666669652d68656c6c6d616e2d67726f7570312d736861310000000000000000000000000000000000000000"
+   ],
+   "expect_str": "1,4,SSH-2.0-x, SHA-1 key exchange"
+  },
+  {
+   "name": "ssh-gss-sha1",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a00000053041400000000000000000000000000000000000000296773732d67726f757031342d736861312d746f574d35536c77354577384d716b61792b616c32673d3d0000000000000000000000000000000000000000"
+   ],
+   "expect_str": "1,4,SSH-2.0-x, SHA-1 key exchange"
+  },
+  {
+   "name": "ssh-preamble",
+   "root": "t_ssh",
+   "args": [
+    "0x68692074686572650d0a5353482d322e302d780d0a0000003b04140000000000000000000000000000000000000011637572766532353531392d7368613235360000000000000000000000000000000000000000"
+   ],
+   "expect_str": "1,3,SSH-2.0-x, no PQC"
+  },
+  {
+   "name": "ssh-v1",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d312e352d6f6c640a"
+   ],
+   "expect_str": "2,4,SSH-1.5-old, accepts SSH-1"
+  },
+  {
+   "name": "ssh-empty",
+   "root": "t_ssh",
+   "args": [
+    "0x"
+   ],
+   "expect_str": "0,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-banner-only",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a"
+   ],
+   "expect_str": "0,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-cut",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000003b04140000000000000000000000000000000000000011637572"
+   ],
+   "expect_str": "0,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-list-overrun",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000002d041400000000000000000000000000000000ffffffff6162630000000000000000000000000000000000000000"
+   ],
+   "expect_str": "3,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-list-past-packet",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000002d0414000000000000000000000000000000000000003c6162630000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   ],
+   "expect_str": "3,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-huge-packet",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0affffffff"
+   ],
+   "expect_str": "3,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-wrong-type",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d322e302d780d0a0000002b04010000000000000000000000000000000000000001610000000000000000000000000000000000000000"
+   ],
+   "expect_str": "3,2,no usable SSH reply"
+  },
+  {
+   "name": "ssh-version-3",
+   "root": "t_ssh",
+   "args": [
+    "0x5353482d332e302d780d0a"
+   ],
+   "expect_str": "3,2,no usable SSH reply"
+  },
+  {
+   "name": "target-10.0.0.5",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.5"
+   ],
+   "expect_str": "10.0.0.5+1"
+  },
+  {
+   "name": "target-10.0.0.77/24",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.77/24"
+   ],
+   "expect_str": "10.0.0.1+254"
+  },
+  {
+   "name": "target-10.0.0.4/31",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.4/31"
+   ],
+   "expect_str": "10.0.0.4+2"
+  },
+  {
+   "name": "target-10.0.0.4/32",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.4/32"
+   ],
+   "expect_str": "10.0.0.4+1"
+  },
+  {
+   "name": "target-10.1.0.0/16",
+   "root": "t_targets",
+   "args": [
+    "10.1.0.0/16"
+   ],
+   "expect_str": "10.1.0.1+65534"
+  },
+  {
+   "name": "target-10.0.0.250-10.0.1.5",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.250-10.0.1.5"
+   ],
+   "expect_str": "10.0.0.250+12"
+  },
+  {
+   "name": "target-255.255.255.255",
+   "root": "t_targets",
+   "args": [
+    "255.255.255.255"
+   ],
+   "expect_str": "255.255.255.255+1"
+  },
+  {
+   "name": "target-255.255.255.254-255.255.255.255",
+   "root": "t_targets",
+   "args": [
+    "255.255.255.254-255.255.255.255"
+   ],
+   "expect_str": "255.255.255.254+2"
+  },
+  {
+   "name": "target-",
+   "root": "t_targets",
+   "args": [
+    ""
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0",
+   "root": "t_targets",
+   "args": [
+    "10.0.0"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.0.0",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.0.0"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.256",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.256"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.",
+   "root": "t_targets",
+   "args": [
+    "10.0.0."
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-010.0.0.1",
+   "root": "t_targets",
+   "args": [
+    "010.0.0.1"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.0/15",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.0/15"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.0/33",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.0/33"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.0/",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.0/"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.9-10.0.0.1",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.9-10.0.0.1"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-1.0.0.0-1.1.0.0",
+   "root": "t_targets",
+   "args": [
+    "1.0.0.0-1.1.0.0"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-a.b.c.d",
+   "root": "t_targets",
+   "args": [
+    "a.b.c.d"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-10.0.0.1 ",
+   "root": "t_targets",
+   "args": [
+    "10.0.0.1 "
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "target-::1",
+   "root": "t_targets",
+   "args": [
+    "::1"
+   ],
+   "expect_str": "bad"
+  },
+  {
+   "name": "policy-10.0.0.77/24",
+   "root": "t_policy",
+   "args": [
+    "10.0.0.77/24"
+   ],
+   "expect_bytes": "0x636964723a31302e302e302e302f3234"
+  },
+  {
+   "name": "policy-10.0.0.5",
+   "root": "t_policy",
+   "args": [
+    "10.0.0.5"
+   ],
+   "expect_bytes": "0x636964723a31302e302e302e352f3332"
+  },
+  {
+   "name": "policy-10.0.0.250-10.0.1.5",
+   "root": "t_policy",
+   "args": [
+    "10.0.0.250-10.0.1.5"
+   ],
+   "expect_bytes": "0x636964723a31302e302e302e302f3233"
+  },
+  {
+   "name": "ports-22,80,443,8443",
+   "root": "t_ports",
+   "args": [
+    "22,80,443,8443"
+   ],
+   "expect_bytes": "0x160002500000bb0101fb2001"
+  },
+  {
+   "name": "ports-80/tls,443/ssh",
+   "root": "t_ports",
+   "args": [
+    "80/tls,443/ssh"
+   ],
+   "expect_bytes": "0x500001bb0102"
+  },
+  {
+   "name": "ports-65535",
+   "root": "t_ports",
+   "args": [
+    "65535"
+   ],
+   "expect_bytes": "0xffff00"
+  },
+  {
+   "name": "ports-",
+   "root": "t_ports",
+   "args": [
+    ""
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-0",
+   "root": "t_ports",
+   "args": [
+    "0"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-65536",
+   "root": "t_ports",
+   "args": [
+    "65536"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-80,",
+   "root": "t_ports",
+   "args": [
+    "80,"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-80/",
+   "root": "t_ports",
+   "args": [
+    "80/"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-80/ftp",
+   "root": "t_ports",
+   "args": [
+    "80/ftp"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-,80",
+   "root": "t_ports",
+   "args": [
+    ",80"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "ports-8 0",
+   "root": "t_ports",
+   "args": [
+    "8 0"
+   ],
+   "expect_bytes": "0xff"
+  },
+  {
+   "name": "rate-shield",
+   "root": "t_tls_rate",
+   "args": [
+    0,
+    4588,
+    0,
+    772,
+    1,
+    1,
+    1
+   ],
+   "expect_str": "1,TLS1.3 X25519MLKEM768"
+  },
+  {
+   "name": "rate-gap",
+   "root": "t_tls_rate",
+   "args": [
+    0,
+    4588,
+    0,
+    772,
+    1,
+    2,
+    1
+   ],
+   "expect_str": "2,TLS1.3 X25519MLKEM768; legacy check incomplete"
+  },
+  {
+   "name": "rate-old-wins",
+   "root": "t_tls_rate",
+   "args": [
+    0,
+    4588,
+    0,
+    772,
+    1,
+    0,
+    1
+   ],
+   "expect_str": "4,accepts TLS1.0"
+  },
+  {
+   "name": "rate-warn",
+   "root": "t_tls_rate",
+   "args": [
+    1,
+    0,
+    0,
+    771,
+    1,
+    1,
+    1
+   ],
+   "expect_str": "3,TLS1.2, no PQC"
+  },
+  {
+   "name": "rate-pq-gap",
+   "root": "t_tls_rate",
+   "args": [
+    2,
+    0,
+    0,
+    772,
+    1,
+    1,
+    1
+   ],
+   "expect_str": "2,TLS1.3; PQC check incomplete"
+  },
+  {
+   "name": "rate-nothing",
+   "root": "t_tls_rate",
+   "args": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "expect_str": "2,no usable TLS reply"
+  }
+ ]
+}

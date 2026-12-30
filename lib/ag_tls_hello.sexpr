@@ -1,0 +1,28 @@
+; SPDX-FileCopyrightText: 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; ag_tls_hello(ver, pq) -> ClientHello record. ver is 768 SSLv3, 769 TLS 1.0, 770 TLS 1.1 (that version
+; at most) or 772 (TLS 1.3 and 1.2). pq offers TLS 1.3 with hybrid ML-KEM groups only. key_share is
+; empty, so a TLS 1.3 server names its group in a plaintext HelloRetryRequest.
+(program [] ((%ver i64) (%pq bool)) -> (bytes)
+  (%modern (prim eq %ver 772))
+  (%ssl3 (prim eq %ver 768))
+  (%random (const bytes #x"8f1c5a07e3b94d62a8f0137cd52e964b1da7f86039c24be5709a16fd83b52ec4"))
+  (%c_old (const bytes #x"c013c014c009c00a002f003500330039000a0016c012c00800050004c011c00700ff"))
+  (%c_new (const bytes #x"130113021303c02bc02fc02cc030cca9cca8009e009f009c009dc023c027c024c028003c003dc009c013c00ac014002f003500ff"))
+  (%ciphers (select %pq #x"130113021303" (select %modern %c_new %c_old)))
+  (%groups (select %pq #x"11ec11eb11ed" #x"001d001700180019"))
+  (%e_groups (prim bytes_concat #x"000a" (call @ag_vec16 (call @ag_vec16 %groups))))
+  (%e_point (const bytes #x"000b00020100"))
+  (%e_sig (const bytes #x"000d001a0018040305030603080708040805080604010501060102030201"))
+  (%e_ver (select %pq #x"002b0003020304" #x"002b00050403040303"))
+  (%e_share (const bytes #x"003300020000"))
+  (%e_new (prim bytes_concat %e_groups %e_point %e_sig %e_ver %e_share))
+  (%e_old (prim bytes_concat %e_groups %e_point))
+  (%exts (call @ag_vec16 (select %modern %e_new %e_old)))
+  (%tail (select %ssl3 #x"" %exts))
+  (%sid (select %modern (prim bytes_concat #x"20" %random) #x"00"))
+  (%body (prim bytes_concat (call @ag_w16 (select %modern 771 %ver)) %random %sid
+    (call @ag_vec16 %ciphers) #x"0100" %tail))
+  (%hs (prim bytes_concat #x"0100" (call @ag_vec16 %body)))
+  (%rec (prim bytes_concat #x"16" (call @ag_w16 (select %ssl3 768 769)) (call @ag_vec16 %hs)))
+  (results %rec))
