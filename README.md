@@ -11,6 +11,15 @@ dist/agape 10.0.0.5-10.0.0.40 -p 22,443,8022/ssh,4433/tls --json
 dist/agape-ui                                # window
 ```
 
+To sign the GUI bundle, set both variables (`SIGN_KEY` can also be a path):
+
+```sh
+SIGN_KEY=env:AUTHOR_KEY SIGN_PUB=path/to/author.bpub.json ./build.sh
+```
+
+The packed GUI then only runs a bundle signed by that key. `dist/agape` and the outer `dist/agape-ui` file
+are not signed themselves.
+
 Targets are one address, `first-last`, or a `/16` to `/32` block. Ports 443 and 8443 are checked as TLS and
 22 as SSH; add `/tls` or `/ssh` to check another port. Other ports are only reported as open.
 
